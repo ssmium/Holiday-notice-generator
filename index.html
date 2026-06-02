@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>공휴일 메신저 양식 생성기 · 히포케이메논</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F7F6F2;
+    --surface: #FFFFFF;
+    --surface2: #F0EEE8;
+    --border: #E0DEDA;
+    --border2: #C8C5BF;
+    --text: #1A1915;
+    --text2: #6B6860;
+    --text3: #9B9890;
+    --accent: #2D5A3D;
+    --accent-light: #EAF3DE;
+    --accent-mid: #639922;
+    --danger: #A32D2D;
+    --danger-light: #FCEBEB;
+    --radius: 10px;
+    --radius-sm: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .header h1 {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .header-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+  }
+
+  .layout {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 720px) {
+    .layout { grid-template-columns: 1fr; padding: 1rem; }
+    .header { padding: 1rem; }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .panel-header {
+    padding: 1rem 1.25rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .panel-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .panel-body { padding: 1.25rem; }
+
+  /* Year/Month selector */
+  .ym-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .year-select {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 10px;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .year-select:focus { border-color: var(--accent); }
+
+  .month-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+  }
+
+  .month-btn {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text2);
+    background: var(--surface2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    padding: 7px 4px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.12s;
+  }
+
+  .month-btn:hover { background: var(--accent-light); color: var(--accent); }
+
+  .month-btn.active {
+    background: var(--accent);
+    color: #fff;
+    font-weight: 500;
+    border-color: var(--accent);
+  }
+
+  .month-btn.empty {
+    color: var(--text3);
+    opacity: 0.5;
+  }
+
+  /* Company input */
+  .field { margin-bottom: 1rem; }
+  .field:last-child { margin-bottom: 0; }
+
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 5px;
+  }
+
+  .field input {
+    width: 100%;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    outline: none;
+    transition: border-color 0.12s;
+  }
+
+  .field input:focus { border-color: var(--accent); background: #fff; }
+
+  /* Holiday list */
+  .holiday-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1rem;
+    margin-bottom: 8px;
+    position: relative;
+  }
+
+  .holiday-item:last-child { margin-bottom: 0; }
+
+  .holiday-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .holiday-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-light);
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-weight: 500;
+  }
+
+  .remove-btn {
+    width: 22px; height: 22px;
+    display: flex; align-items: center; justify-content: center;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    color: var(--text3);
+    font-size: 14px;
+    line-height: 1;
+    transition: all 0.12s;
+  }
+
+  .remove-btn:hover { background: var(--danger-light); border-color: var(--danger); color: var(--danger); }
+
+  .mini-field { margin-bottom: 7px; }
+  .mini-field:last-child { margin-bottom: 0; }
+
+  .mini-field label {
+    display: block;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    margin-bottom: 3px;
+  }
+
+  .mini-field input {
+    width: 100%;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 6px 10px;
+    outline: none;
+  }
+
+  .mini-field input:focus { border-color: var(--accent); }
+
+  .warn-note {
+    font-size: 11px;
+    color: #854F0B;
+    background: #FAEEDA;
+    border-radius: 4px;
+    padding: 4px 8px;
+    margin-top: 6px;
+  }
+
+  .add-btn {
+    width: 100%;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px;
+    color: var(--text2);
+    background: none;
+    border: 1px dashed var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 9px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.12s;
+  }
+
+  .add-btn:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+
+  /* Preview panel */
+  .preview-meta {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .preview-year-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-light);
+    border-radius: 4px;
+    padding: 2px 8px;
+  }
+
+  .preview-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1.25rem;
+    font-size: 14px;
+    line-height: 2;
+    white-space: pre-wrap;
+    color: var(--text);
+    min-height: 180px;
+    font-family: 'Noto Sans KR', sans-serif;
+    margin-bottom: 1rem;
+  }
+
+  .empty-preview {
+    color: var(--text3);
+    font-size: 13px;
+    text-align: center;
+    padding: 2rem 0;
+  }
+
+  .copy-btn {
+    width: 100%;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: all 0.15s;
+  }
+
+  .copy-btn:hover { background: #1e4029; }
+  .copy-btn.success { background: var(--accent-mid); }
+
+  .copy-icon {
+    width: 16px; height: 16px;
+    opacity: 0.85;
+  }
+
+  /* Info note */
+  .info-note {
+    background: var(--accent-light);
+    border: 1px solid #C0DD97;
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    font-size: 12px;
+    color: #3B6D11;
+    line-height: 1.7;
+    margin-top: 1rem;
+  }
+
+  .no-holiday-msg {
+    font-size: 13px;
+    color: var(--text3);
+    padding: 0.5rem 0;
+    text-align: center;
+  }
+
+  /* Scroll for holiday panel on mobile */
+  .holiday-scroll { max-height: 460px; overflow-y: auto; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <div class="logo-dot"></div>
+    <h1>공휴일 메신저 양식 생성기</h1>
+  </div>
+  <span class="header-badge">HYPOKEIMENON HR</span>
+</div>
+
+<div class="layout">
+
+  <!-- LEFT: 설정 패널 -->
+  <div style="display:flex;flex-direction:column;gap:1rem;">
+
+    <!-- 연도/월 선택 -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">연도 · 월 선택</span>
+      </div>
+      <div class="panel-body">
+        <div class="ym-row">
+          <select class="year-select" id="yearSelect" onchange="onYearChange()">
+            <option value="2026">2026년</option>
+            <option value="2027">2027년</option>
+            <option value="2028">2028년</option>
+          </select>
+          <span style="font-size:12px;color:var(--text3);">월을 선택하세요</span>
+        </div>
+        <div class="month-grid" id="monthGrid"></div>
+      </div>
+    </div>
+
+    <!-- 회사명 -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">기본 정보</span>
+      </div>
+      <div class="panel-body">
+        <div class="field">
+          <label>회사명</label>
+          <input type="text" id="companyName" value="히포케이메논" oninput="renderPreview()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- 공휴일 목록 -->
+    <div class="panel">
+      <div class="panel-header">
+        <span class="panel-title">공휴일 목록</span>
+        <span id="holidayCount" style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;"></span>
+      </div>
+      <div class="panel-body">
+        <div class="holiday-scroll">
+          <div id="holidayList"></div>
+        </div>
+        <button class="add-btn" onclick="addHoliday()">+ 공휴일 추가</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT: 미리보기 -->
+  <div class="panel" style="position:sticky;top:72px;">
+    <div class="panel-header">
+      <span class="panel-title">미리보기</span>
+      <div class="preview-meta">
+        <span class="preview-year-badge" id="previewBadge">2026</span>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="preview-box" id="preview"></div>
+      <button class="copy-btn" id="copyBtn" onclick="copyText()">
+        <svg class="copy-icon" viewBox="0 0 20 20" fill="currentColor">
+          <path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/><path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"/>
+        </svg>
+        클립보드에 복사
+      </button>
+      <div class="info-note" id="infoNote" style="display:none;"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────
+// 2026 공휴일 데이터 (실제 달력 기준)
+// ─────────────────────────────────────────
+const HOLIDAYS = {
+  2026: {
+    1:  [{name:'신정', offDate:'1월 1일(목)', nextDate:'1월 2일(금)'}],
+    2:  [{name:'설날 연휴', offDate:'2월 14일(토) ~ 2월 18일(수)', nextDate:'2월 19일(목)'}],
+    3:  [{name:'삼일절 · 대체공휴일', offDate:'3월 1일(일) / 대체 3월 2일(월)', nextDate:'3월 3일(화)'}],
+    4:  [],
+    5:  [
+          {name:'노동절', offDate:'5월 1일(금)', nextDate:'5월 4일(월)'},
+          {name:'어린이날', offDate:'5월 5일(화)', nextDate:'5월 6일(수)'},
+          {name:'부처님오신날 · 대체공휴일', offDate:'5월 24일(일) / 대체 5월 25일(월)', nextDate:'5월 26일(화)'}
+        ],
+    6:  [
+          {name:'전국동시지방선거 (임시공휴일)', offDate:'6월 3일(수)', nextDate:'6월 4일(목)'},
+          {name:'현충일', offDate:'6월 6일(토)', nextDate:'6월 8일(월)', warn:'※ 현충일은 대체공휴일 미적용'}
+        ],
+    7:  [{name:'제헌절', offDate:'7월 17일(금)', nextDate:'7월 20일(월)'}],
+    8:  [{name:'광복절 · 대체공휴일', offDate:'8월 15일(토) / 대체 8월 17일(월)', nextDate:'8월 18일(화)'}],
+    9:  [{name:'추석 연휴', offDate:'9월 24일(목) ~ 9월 27일(일)', nextDate:'9월 28일(월)', warn:'※ 추석 다음날(9/26 토) 대체공휴일 미적용'}],
+    10: [
+          {name:'개천절 · 대체공휴일', offDate:'10월 3일(토) / 대체 10월 5일(월)', nextDate:'10월 6일(화)'},
+          {name:'한글날', offDate:'10월 9일(금)', nextDate:'10월 12일(월)'}
+        ],
+    11: [],
+    12: [{name:'성탄절', offDate:'12월 25일(금)', nextDate:'12월 28일(월)'}],
+  },
+  2027: {
+    1:  [{name:'신정', offDate:'1월 1일(금)', nextDate:'1월 4일(월)'}],
+    2:  [{name:'설날 연휴', offDate:'2월 6일(토) ~ 2월 8일(월)', nextDate:'2월 9일(화)'}],
+    3:  [{name:'삼일절', offDate:'3월 1일(월)', nextDate:'3월 2일(화)'}],
+    4:  [],
+    5:  [
+          {name:'노동절', offDate:'5월 1일(토)', nextDate:'5월 3일(월)'},
+          {name:'어린이날 · 대체공휴일', offDate:'5월 5일(수) / 대체 5월 6일(목)', nextDate:'5월 7일(금)'},
+          {name:'부처님오신날', offDate:'5월 13일(목)', nextDate:'5월 14일(금)'}
+        ],
+    6:  [{name:'현충일', offDate:'6월 6일(일)', nextDate:'6월 7일(월)', warn:'※ 현충일 일요일 해당, 대체공휴일 미적용'}],
+    7:  [{name:'제헌절', offDate:'7월 17일(토)', nextDate:'7월 19일(월)'}],
+    8:  [{name:'광복절', offDate:'8월 15일(일)', nextDate:'8월 16일(월)'}],
+    9:  [{name:'추석 연휴', offDate:'9월 12일(일) ~ 9월 14일(화)', nextDate:'9월 15일(수)'}],
+    10: [
+          {name:'개천절', offDate:'10월 3일(일)', nextDate:'10월 4일(월)'},
+          {name:'한글날', offDate:'10월 9일(토)', nextDate:'10월 11일(월)'}
+        ],
+    11: [],
+    12: [{name:'성탄절', offDate:'12월 25일(토)', nextDate:'12월 27일(월)'}],
+  },
+  2028: {
+    1:  [{name:'신정', offDate:'1월 1일(토)', nextDate:'1월 3일(월)'}],
+    2:  [{name:'설날 연휴', offDate:'1월 26일(수) ~ 1월 28일(금)', nextDate:'1월 29일(토)'}],
+    3:  [{name:'삼일절', offDate:'3월 1일(수)', nextDate:'3월 2일(목)'}],
+    4:  [{name:'대통령선거 (임시공휴일 예정)', offDate:'4월 (날짜 미정)', nextDate:'미정'}],
+    5:  [
+          {name:'노동절', offDate:'5월 1일(월)', nextDate:'5월 2일(화)'},
+          {name:'어린이날', offDate:'5월 5일(금)', nextDate:'5월 8일(월)'},
+          {name:'부처님오신날', offDate:'5월 2일(화)', nextDate:'5월 3일(수)'}
+        ],
+    6:  [{name:'현충일', offDate:'6월 6일(수)', nextDate:'6월 7일(목)'}],
+    7:  [{name:'제헌절', offDate:'7월 17일(월)', nextDate:'7월 18일(화)'}],
+    8:  [{name:'광복절', offDate:'8월 15일(화)', nextDate:'8월 16일(수)'}],
+    9:  [{name:'추석 연휴', offDate:'9월 29일(토) ~ 10월 1일(월)', nextDate:'10월 2일(화)'}],
+    10: [
+          {name:'개천절', offDate:'10월 3일(화)', nextDate:'10월 4일(수)'},
+          {name:'한글날 · 대체공휴일', offDate:'10월 9일(월)', nextDate:'10월 10일(화)'}
+        ],
+    11: [],
+    12: [{name:'성탄절', offDate:'12월 25일(월)', nextDate:'12월 26일(화)'}],
+  }
+};
+
+const MONTH_NOTES = {
+  2026: {
+    4: '4월은 법정공휴일 없음',
+    6: '현충일(6/6 토)은 대체공휴일 법적 제외',
+    8: '광복절 토요일 → 8/17(월) 대체 → 업무개시 8/18(화)',
+    11: '11월은 법정공휴일 없음',
+  },
+  2027: {
+    4: '4월은 법정공휴일 없음',
+    11: '11월은 법정공휴일 없음',
+  },
+  2028: {
+    11: '11월은 법정공휴일 없음',
+  }
+};
+
+let selectedYear = 2026;
+let selectedMonth = 6;
+let holidays = [];
+
+function onYearChange() {
+  selectedYear = parseInt(document.getElementById('yearSelect').value);
+  loadHolidays();
+  renderMonthGrid();
+  renderHolidayList();
+  renderPreview();
+  document.getElementById('previewBadge').textContent = selectedYear;
+}
+
+function loadHolidays() {
+  const data = HOLIDAYS[selectedYear]?.[selectedMonth];
+  holidays = data ? JSON.parse(JSON.stringify(data)) : [];
+}
+
+function renderMonthGrid() {
+  const grid = document.getElementById('monthGrid');
+  const monthNames = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+  grid.innerHTML = monthNames.map((m, i) => {
+    const mo = i + 1;
+    const hasData = (HOLIDAYS[selectedYear]?.[mo] || []).length > 0;
+    const isActive = mo === selectedMonth;
+    return `<button class="month-btn ${isActive ? 'active' : ''}" onclick="selectMonth(${mo})">${m}</button>`;
+  }).join('');
+}
+
+function selectMonth(m) {
+  selectedMonth = m;
+  loadHolidays();
+  renderMonthGrid();
+  renderHolidayList();
+  renderPreview();
+}
+
+function renderHolidayList() {
+  const el = document.getElementById('holidayList');
+  const count = document.getElementById('holidayCount');
+  count.textContent = holidays.length ? `${holidays.length}건` : '';
+
+  if (holidays.length === 0) {
+    el.innerHTML = `<div class="no-holiday-msg">공휴일 없음 — 필요 시 직접 추가하세요</div>`;
+    return;
+  }
+
+  el.innerHTML = holidays.map((h, i) => `
+    <div class="holiday-item">
+      <div class="holiday-item-header">
+        <span class="holiday-num">${i+1}</span>
+        <button class="remove-btn" onclick="removeHoliday(${i})" title="삭제">×</button>
+      </div>
+      <div class="mini-field">
+        <label>공휴일 이름</label>
+        <input type="text" value="${h.name}" oninput="updateH(${i},'name',this.value)" />
+      </div>
+      <div class="mini-field">
+        <label>휴무일</label>
+        <input type="text" value="${h.offDate}" oninput="updateH(${i},'offDate',this.value)" />
+      </div>
+      <div class="mini-field">
+        <label>업무 개시일</label>
+        <input type="text" value="${h.nextDate}" oninput="updateH(${i},'nextDate',this.value)" />
+      </div>
+      ${h.warn ? `<div class="warn-note">${h.warn}</div>` : ''}
+    </div>
+  `).join('');
+}
+
+function updateH(i, key, val) {
+  holidays[i][key] = val;
+  renderPreview();
+}
+
+function addHoliday() {
+  holidays.push({name:'', offDate:'', nextDate:''});
+  renderHolidayList();
+  renderPreview();
+}
+
+function removeHoliday(i) {
+  holidays.splice(i, 1);
+  renderHolidayList();
+  renderPreview();
+}
+
+function renderPreview() {
+  const el = document.getElementById('preview');
+  const noteEl = document.getElementById('infoNote');
+  const company = document.getElementById('companyName').value || '회사명';
+  const note = MONTH_NOTES[selectedYear]?.[selectedMonth];
+
+  if (holidays.length === 0) {
+    el.innerHTML = `<div class="empty-preview">${selectedMonth}월 공휴일 없음<br><span style="font-size:12px;color:var(--text3);">공휴일을 추가하면 미리보기가 생성됩니다</span></div>`;
+    noteEl.style.display = note ? 'block' : 'none';
+    if (note) noteEl.textContent = '📌 ' + note;
+    return;
+  }
+
+  let text = `※ ${company} 업무 일정 안내\n${selectedYear}년 ${selectedMonth}월 법정공휴일을 안내드립니다.`;
+  holidays.forEach((h, i) => {
+    if (!h.name && !h.offDate) return;
+    text += `\n\n${i+1}. ${h.name}`;
+    if (h.offDate) text += `\n 1) 휴무일 : ${h.offDate}`;
+    if (h.nextDate) text += `\n 2) 업무 개시일 : ${h.nextDate} 정상 출근`;
+  });
+  text += `\n\n업무 공백이 발생하지 않도록 사전 업무 정리 및\n일정 관리에 참고하여 주시기 바랍니다.\n감사합니다.`;
+
+  el.textContent = text;
+
+  if (note) {
+    noteEl.style.display = 'block';
+    noteEl.textContent = '📌 ' + note;
+  } else {
+    noteEl.style.display = 'none';
+  }
+}
+
+function copyText() {
+  const text = document.getElementById('preview').textContent;
+  if (!text || text.includes('공휴일 없음')) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.classList.add('success');
+    btn.textContent = '✓ 복사 완료!';
+    setTimeout(() => {
+      btn.classList.remove('success');
+      btn.innerHTML = `<svg class="copy-icon" viewBox="0 0 20 20" fill="currentColor"><path d="M8 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z"/><path d="M6 3a2 2 0 00-2 2v11a2 2 0 002 2h8a2 2 0 002-2V5a2 2 0 00-2-2 3 3 0 01-3 3H9a3 3 0 01-3-3z"/></svg>클립보드에 복사`;
+    }, 2000);
+  });
+}
+
+// init
+renderMonthGrid();
+loadHolidays();
+renderHolidayList();
+renderPreview();
+</script>
+</body>
+</html>
